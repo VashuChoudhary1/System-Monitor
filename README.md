@@ -63,10 +63,11 @@ python logger.py
 ---
 
 ## Project Structure
+
+```
 system-monitor/
 ├── collector.py   # reads CPU, memory, disk, network via psutil
 ├── display.py     # live colour-coded terminal dashboard
 ├── app.py         # Flask web server + auto-updating dashboard
 └── logger.py      # records snapshots to CSV every 5 seconds
-
----
+```
