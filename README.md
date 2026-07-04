@@ -13,7 +13,7 @@ and how software interacts with hardware.
 
 > Terminal dashboard refreshes every 2 seconds  
 > Web dashboard auto-updates at http://localhost:5000
-
+![System Monitor](screenshot.png)
 ---
 
 ## Tech Stack
