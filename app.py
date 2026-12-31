@@ -6,9 +6,11 @@ Run: python app.py
 """
 
 from flask import Flask, jsonify, render_template_string
-from collector import snapshot
+from collector import snapshot, get_top_processes
 
 app = Flask(__name__)
+
+
 
 
 # Inline HTML template — no separate file needed for a simple project
@@ -71,6 +73,26 @@ DASHBOARD_HTML = """
       <div class="sub">MB received since boot</div>
     </div>
   </div>
+  
+  <div class="alerts">
+    <h2>Top 10 Processes by Memory Usage</h2>
+
+    <table style="width:100%; text-align:left; border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="padding:12px;">Process Name</th>
+          <th style="padding:12px;">PID</th>
+          <th style="padding:12px;">Memory (MB)</th>
+        </tr>
+      </thead>
+
+      <tbody id="process-table">
+        <tr>
+          <td colspan="3" style="padding:12px;">Loading...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <div class="alerts">
     <h2>Alerts</h2>
@@ -129,6 +151,36 @@ DASHBOARD_HTML = """
       }
     }
 
+async function refreshProcesses() {
+  try {
+    const response = await fetch("/api/processes");
+    const processes = await response.json();
+
+    const table = document.getElementById("process-table");
+    table.replaceChildren();
+
+    processes.forEach(process => {
+      const row = document.createElement("tr");
+
+      [process.name, process.pid, process.mem_mb].forEach(value => {
+        const cell = document.createElement("td");
+        cell.style.padding = "12px";
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      table.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error("Process monitoring error:", error);
+  }
+}
+
+refreshProcesses();
+setInterval(refreshProcesses, 5000);
+
+
     // Fetch immediately, then every 3 seconds
     refresh();
     setInterval(refresh, 3000);
@@ -148,7 +200,11 @@ def api_snapshot():
     """JSON endpoint — the frontend polls this every 3 seconds."""
     return jsonify(snapshot())
 
+@app.route("/api/processes")
+def api_processes():
+    """Returns top 10 processes by memory usage."""
+    return jsonify(get_top_processes(10))
 
 if __name__ == "__main__":
     print("Starting web dashboard at http://localhost:5000")
-    app.run(debug=True, port=5000)
+    app.run(host="0.0.0.0", port=5000, debug=False)
